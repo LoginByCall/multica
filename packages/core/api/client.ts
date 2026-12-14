@@ -414,6 +414,9 @@ import {
   type RefreshSessionResponse,
   RefreshSessionResponseSchema,
   EMPTY_REFRESH_SESSION_RESPONSE,
+  type CliLoginCodeResponse,
+  CliLoginCodeResponseSchema,
+  EMPTY_CLI_LOGIN_CODE_RESPONSE,
   IssueTableFacetsResponseSchema,
   IssueTableGroupsResponseSchema,
   IssueTableRowsResponseSchema,
@@ -1541,6 +1544,23 @@ export class ApiClient {
 
   async issueCliToken(): Promise<{ token: string }> {
     return this.fetch("/api/cli-token", { method: "POST" });
+  }
+
+  /**
+   * Mint the one-time code `multica login --remote` asks the user to paste,
+   * bound to the CLI's PKCE S256 challenge.
+   */
+  async createCliLoginCode(codeChallenge: string): Promise<CliLoginCodeResponse> {
+    const raw = await this.fetch<unknown>("/api/cli-login-code", {
+      method: "POST",
+      body: JSON.stringify({ code_challenge: codeChallenge }),
+    });
+    return parseWithFallback<CliLoginCodeResponse>(
+      raw,
+      CliLoginCodeResponseSchema,
+      EMPTY_CLI_LOGIN_CODE_RESPONSE,
+      { endpoint: "POST /api/cli-login-code" },
+    );
   }
 
   /**
